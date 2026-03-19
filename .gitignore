@@ -83,6 +83,9 @@ aws-lambda-rie
 *.tmp
 *.temp
 
+# Secrets
+secrets/
+
 # Docs
 
 TUTORIAL.md
