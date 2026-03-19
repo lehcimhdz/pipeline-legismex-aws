@@ -1,5 +1,6 @@
 apache-airflow>=2.8.0
 legismex
 pandas
+pyarrow
 boto3
 apache-airflow-providers-amazon
