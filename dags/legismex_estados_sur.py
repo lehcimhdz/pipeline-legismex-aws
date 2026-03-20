@@ -7,6 +7,7 @@ Estados cubiertos:
   - Tabasco — Congreso (iniciativas) y PO
   - Campeche — Congreso y PO
   - Quintana Roo — Congreso y PO
+  - Yucatán — Congreso y PO
 """
 
 from __future__ import annotations
@@ -246,6 +247,41 @@ def estados_sur_dag():
 
         load_qroo_gaceta(extract_qroo_gaceta())
         load_qroo_po(extract_qroo_po())
+
+    # -----------------------------------------------------------------------
+    # Yucatán
+    # -----------------------------------------------------------------------
+    with TaskGroup("yucatan") as tg_yucatan:
+
+        @task(task_id="extract_yucatan_gaceta")
+        def extract_yucatan_gaceta() -> list[dict]:
+            from legismex import YucatanCongresoClient
+            client = YucatanCongresoClient()
+            iniciativas = client.obtener_iniciativas()
+            rows = []
+            for i in iniciativas:
+                row = i.model_dump()
+                row.pop("documentos", None)
+                rows.append(row)
+            return rows
+
+        @task(task_id="load_yucatan_gaceta")
+        def load_yucatan_gaceta(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("yucatan", "gaceta", ds))
+
+        @task(task_id="extract_yucatan_po")
+        def extract_yucatan_po(ds: str = None) -> list[dict]:
+            from legismex import YucatanPoClient
+            client = YucatanPoClient()
+            ediciones = client.obtener_ediciones_por_fecha(ds)
+            return [e.model_dump() for e in ediciones]
+
+        @task(task_id="load_yucatan_po")
+        def load_yucatan_po(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("yucatan", "po", ds))
+
+        load_yucatan_gaceta(extract_yucatan_gaceta())
+        load_yucatan_po(extract_yucatan_po())
 
 
 estados_sur_dag()

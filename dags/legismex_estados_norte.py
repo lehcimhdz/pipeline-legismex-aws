@@ -14,6 +14,9 @@ Estados cubiertos:
   - Nayarit — PO
   - Nuevo León — Congreso y PO
   - Tamaulipas — Congreso y PO
+  - Chihuahua — Congreso y PO
+  - Coahuila — Congreso y PO
+  - San Luis Potosí — Congreso y PO
 """
 
 from __future__ import annotations
@@ -426,6 +429,103 @@ def estados_norte_dag():
 
         load_tamaulipas_gaceta(extract_tamaulipas_gaceta())
         load_tamaulipas_po(extract_tamaulipas_po())
+
+    # -----------------------------------------------------------------------
+    # Chihuahua
+    # -----------------------------------------------------------------------
+    with TaskGroup("chihuahua") as tg_chihuahua:
+
+        @task(task_id="extract_chihuahua_gaceta")
+        def extract_chihuahua_gaceta() -> list[dict]:
+            from legismex import ChihuahuaCongresoClient
+            client = ChihuahuaCongresoClient()
+            sesiones = client.obtener_sesiones(pagina=1)
+            return [s.model_dump() for s in sesiones]
+
+        @task(task_id="load_chihuahua_gaceta")
+        def load_chihuahua_gaceta(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("chihuahua", "gaceta", ds))
+
+        @task(task_id="extract_chihuahua_po")
+        def extract_chihuahua_po(ds: str = None) -> list[dict]:
+            from legismex import ChihuahuaPoClient
+            client = ChihuahuaPoClient()
+            ediciones = client.obtener_ediciones(fecha=ds)
+            return [e.model_dump() for e in ediciones]
+
+        @task(task_id="load_chihuahua_po")
+        def load_chihuahua_po(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("chihuahua", "po", ds))
+
+        load_chihuahua_gaceta(extract_chihuahua_gaceta())
+        load_chihuahua_po(extract_chihuahua_po())
+
+    # -----------------------------------------------------------------------
+    # Coahuila
+    # -----------------------------------------------------------------------
+    with TaskGroup("coahuila") as tg_coahuila:
+
+        @task(task_id="extract_coahuila_gaceta")
+        def extract_coahuila_gaceta() -> list[dict]:
+            from legismex import CoahuilaCongresoClient
+            client = CoahuilaCongresoClient()
+            iniciativas = client.obtener_iniciativas()
+            return [i.model_dump() for i in iniciativas]
+
+        @task(task_id="load_coahuila_gaceta")
+        def load_coahuila_gaceta(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("coahuila", "gaceta", ds))
+
+        @task(task_id="extract_coahuila_po")
+        def extract_coahuila_po(ds: str = None) -> list[dict]:
+            from legismex import CoahuilaPoClient
+            client = CoahuilaPoClient()
+            year = datetime.strptime(ds, "%Y-%m-%d").year
+            ediciones = client.obtener_ediciones(anio=year)
+            return [e.model_dump() for e in ediciones]
+
+        @task(task_id="load_coahuila_po")
+        def load_coahuila_po(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("coahuila", "po", ds))
+
+        load_coahuila_gaceta(extract_coahuila_gaceta())
+        load_coahuila_po(extract_coahuila_po())
+
+    # -----------------------------------------------------------------------
+    # San Luis Potosí
+    # -----------------------------------------------------------------------
+    with TaskGroup("san_luis") as tg_san_luis:
+
+        @task(task_id="extract_san_luis_gaceta")
+        def extract_san_luis_gaceta() -> list[dict]:
+            from legismex import SanLuisClient
+            client = SanLuisClient()
+            gacetas = client.obtener_gacetas()
+            rows = []
+            for g in gacetas:
+                row = g.model_dump()
+                urls = row.pop("urls_pdf", []) or []
+                for url in urls:
+                    rows.append({**row, "url_pdf": url})
+            return rows
+
+        @task(task_id="load_san_luis_gaceta")
+        def load_san_luis_gaceta(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("san_luis", "gaceta", ds))
+
+        @task(task_id="extract_san_luis_po")
+        def extract_san_luis_po(ds: str = None) -> list[dict]:
+            from legismex import SanLuisPoClient
+            client = SanLuisPoClient()
+            edicion = client.obtener_edicion_por_fecha(ds)
+            return [doc.model_dump() for doc in edicion.documentos]
+
+        @task(task_id="load_san_luis_po")
+        def load_san_luis_po(data: list[dict], ds: str = None) -> str:
+            return _upload_to_s3(data, _s3_key("san_luis", "po", ds))
+
+        load_san_luis_gaceta(extract_san_luis_gaceta())
+        load_san_luis_po(extract_san_luis_po())
 
 
 estados_norte_dag()

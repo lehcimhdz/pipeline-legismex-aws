@@ -307,6 +307,42 @@ def silver_estados_dag():
             silver_tamaulipas_gaceta()
             silver_tamaulipas_po()
 
+        with TaskGroup("chihuahua"):
+            @task(task_id="silver_chihuahua_gaceta")
+            def silver_chihuahua_gaceta(ds: str = None) -> str:
+                return _silver_task("chihuahua", "gaceta", ds, dedup_cols=["sesion_id", "fecha"])
+
+            @task(task_id="silver_chihuahua_po")
+            def silver_chihuahua_po(ds: str = None) -> str:
+                return _silver_task("chihuahua", "po", ds, dedup_cols=["url_ejemplar", "fecha_iso"])
+
+            silver_chihuahua_gaceta()
+            silver_chihuahua_po()
+
+        with TaskGroup("coahuila"):
+            @task(task_id="silver_coahuila_gaceta")
+            def silver_coahuila_gaceta(ds: str = None) -> str:
+                return _silver_task("coahuila", "gaceta", ds, dedup_cols=["url_pdf", "descripcion"])
+
+            @task(task_id="silver_coahuila_po")
+            def silver_coahuila_po(ds: str = None) -> str:
+                return _silver_task("coahuila", "po", ds, dedup_cols=["url_pdf", "numero"])
+
+            silver_coahuila_gaceta()
+            silver_coahuila_po()
+
+        with TaskGroup("san_luis"):
+            @task(task_id="silver_san_luis_gaceta")
+            def silver_san_luis_gaceta(ds: str = None) -> str:
+                return _silver_task("san_luis", "gaceta", ds, dedup_cols=["url_pdf", "nombre"])
+
+            @task(task_id="silver_san_luis_po")
+            def silver_san_luis_po(ds: str = None) -> str:
+                return _silver_task("san_luis", "po", ds, dedup_cols=["id", "fecha_publicacion"])
+
+            silver_san_luis_gaceta()
+            silver_san_luis_po()
+
     # ===========================================================================
     # REGIÓN SUR
     # ===========================================================================
@@ -371,6 +407,18 @@ def silver_estados_dag():
 
             silver_qroo_gaceta()
             silver_qroo_po()
+
+        with TaskGroup("yucatan"):
+            @task(task_id="silver_yucatan_gaceta")
+            def silver_yucatan_gaceta(ds: str = None) -> str:
+                return _silver_task("yucatan", "gaceta", ds, dedup_cols=["descripcion", "fecha_presentada"])
+
+            @task(task_id="silver_yucatan_po")
+            def silver_yucatan_po(ds: str = None) -> str:
+                return _silver_task("yucatan", "po", ds, dedup_cols=["url_pdf", "numero"])
+
+            silver_yucatan_gaceta()
+            silver_yucatan_po()
 
 
 silver_estados_dag()
