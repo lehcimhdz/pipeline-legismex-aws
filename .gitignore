@@ -72,8 +72,11 @@ config.xml
 
 # AWS / Terraform
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.backup
+*.tfvars
+!*.tfvars.example
 .aws/
 .aws-sam/
 aws-lambda-rie

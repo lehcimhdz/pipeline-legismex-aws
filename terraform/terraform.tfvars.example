@@ -1,0 +1,4 @@
+# Copia este archivo a terraform.tfvars y rellena los valores
+# terraform.tfvars está en .gitignore — nunca lo subas al repo
+
+db_password = "una-contrasena-segura-aqui"
