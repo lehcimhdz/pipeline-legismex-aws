@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 # Estas variables se configuran en la UI de Airflow → Admin → Variables
 # o como variables de entorno con el prefijo AIRFLOW_VAR_
 S3_BUCKET = Variable.get("LEGISMEX_S3_BUCKET", default_var="my-legismex-bucket")
-S3_PREFIX = Variable.get("LEGISMEX_S3_PREFIX", default_var="raw/legismex")
+S3_PREFIX = Variable.get("LEGISMEX_S3_PREFIX", default_var="legismex")
 LEGISLATURA = Variable.get("LEGISMEX_LEGISLATURA", default_var="66")
 
 DEFAULT_ARGS = {
